@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import {
@@ -12,7 +11,6 @@ import {
 import { SiteButton } from '@/components/site/site-button';
 import { Input } from '@/components/ui/input';
 import { designations, organisationTypes } from '@/data/order';
-import { fetchCompanyName } from '@/lib/booking';
 import {
   organisationDetailsSchema,
   type OrganisationDetails,
@@ -34,15 +32,10 @@ export function DetailsStep({
   formRef,
   onSubmit,
 }: DetailsStepProps) {
-  const [lookupMessage, setLookupMessage] = useState<string | null>(null);
-  const [lookingUp, setLookingUp] = useState(false);
   const {
     register,
     control,
     handleSubmit,
-    setValue,
-    getValues,
-    trigger,
     formState: { errors },
   } = useForm<OrganisationDetails>({
     mode: 'onTouched',
@@ -54,24 +47,6 @@ export function DetailsStep({
       ...defaultValues,
     },
   });
-
-  const lookupCompany = async () => {
-    if (!(await trigger('gstNumber')) || !getValues('gstNumber')) {
-      setLookupMessage('Enter a valid GST number to fetch the company name.');
-      return;
-    }
-    setLookingUp(true);
-    const name = await fetchCompanyName(getValues('gstNumber'));
-    setLookingUp(false);
-    if (name) {
-      setValue('organisationName', name, { shouldValidate: true });
-      setLookupMessage(null);
-    } else {
-      setLookupMessage(
-        'We couldn’t fetch the company name. Please enter it below.',
-      );
-    }
-  };
 
   return (
     <form ref={formRef} noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -119,36 +94,13 @@ export function DetailsStep({
             className="md:col-span-2"
           >
             {({ inputId, errorId }) => (
-              <>
-                <div className="relative">
-                  <Input
-                    id={inputId}
-                    placeholder="Enter your GST number"
-                    className={cn(
-                      orderFieldClass,
-                      'pr-44 uppercase placeholder:normal-case',
-                    )}
-                    {...fieldA11y(errors.gstNumber, errorId, false)}
-                    {...cleanInput(register('gstNumber'), upperAlphanumeric(15))}
-                  />
-                  <button
-                    type="button"
-                    onClick={lookupCompany}
-                    disabled={lookingUp}
-                    className="absolute top-1/2 right-4 -translate-y-1/2 text-sm font-medium text-gs-ink hover:text-gs-gold disabled:opacity-60"
-                  >
-                    {lookingUp ? 'Fetching…' : 'Fetch company name'}
-                  </button>
-                </div>
-                {lookupMessage && (
-                  <p
-                    role="status"
-                    className="mt-1 text-xs leading-4 text-gs-muted"
-                  >
-                    {lookupMessage}
-                  </p>
-                )}
-              </>
+              <Input
+                id={inputId}
+                placeholder="Enter your GST number"
+                className={cn(orderFieldClass, 'uppercase placeholder:normal-case')}
+                {...fieldA11y(errors.gstNumber, errorId, false)}
+                {...cleanInput(register('gstNumber'), upperAlphanumeric(15))}
+              />
             )}
           </OrderField>
 

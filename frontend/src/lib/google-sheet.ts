@@ -1,4 +1,4 @@
-// Server-only: sends a row to the Google Apps Script web app, which writes it to the right tab.
+// Server-only (its env values have no NEXT_PUBLIC_ prefix, so they never reach the browser): sends a row to the Google Apps Script web app, which writes it to the right tab.
 
 export type SheetForm = "contact" | "order";
 
@@ -7,10 +7,10 @@ export type SheetResult = { ok: true } | { ok: false; detail: string };
 const REQUEST_TIMEOUT_MS = 15000;
 
 export async function appendToSheet(form: SheetForm, row: Record<string, unknown>): Promise<SheetResult> {
-  const scriptUrl = process.env.NEXT_PUBLIC_SCRIPT_URL;
-  const secret = process.env.NEXT_PUBLIC_WEBHOOK_SECRET;
+  const scriptUrl = process.env.SCRIPT_URL;
+  const secret = process.env.WEBHOOK_SECRET;
   if (!scriptUrl || !secret) {
-    const missing = [!scriptUrl && "NEXT_PUBLIC_SCRIPT_URL", !secret && "NEXT_PUBLIC_WEBHOOK_SECRET"].filter(Boolean);
+    const missing = [!scriptUrl && "SCRIPT_URL", !secret && "WEBHOOK_SECRET"].filter(Boolean);
     return { ok: false, detail: `Missing env values: ${missing.join(", ")}` };
   }
 

@@ -51,7 +51,7 @@ export function PhoneInput<T extends FieldValues>({
           >
             <SelectTrigger
               aria-label="Country code"
-              className="h-full gap-2 rounded-none border-0 bg-transparent pr-3 pl-4 text-sm text-gs-ink shadow-none focus-visible:ring-0 data-[size=default]:h-full [&_svg:not([class*='text-'])]:text-gs-ink [&>svg]:size-5 [&>svg]:opacity-100"
+              className="h-full shrink-0 gap-1 rounded-none border-0 bg-transparent pr-2 pl-3 text-sm text-gs-ink shadow-none focus-visible:ring-0 data-[size=default]:h-full [&_svg:not([class*='text-'])]:text-gs-ink [&>svg]:size-4 [&>svg]:opacity-100"
             >
               <SelectValue>{field.value}</SelectValue>
             </SelectTrigger>
@@ -71,8 +71,8 @@ export function PhoneInput<T extends FieldValues>({
         type="tel"
         inputMode="numeric"
         autoComplete="tel-national"
-        placeholder="Enter your mobile number"
-        className="h-full rounded-none border-0 bg-transparent px-2 text-sm text-gs-ink shadow-none placeholder:text-gs-subtle focus-visible:ring-0 md:text-sm"
+        placeholder="Mobile number"
+        className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-3 text-sm text-gs-ink shadow-none placeholder:text-gs-subtle focus-visible:ring-0 md:text-sm"
         {...fieldA11y(error, errorId)}
         {...cleanInput(phone, digitsOnly(14))}
       />

@@ -101,7 +101,6 @@ export function ScrollStory() {
   const tintRef = useRef<HTMLDivElement>(null);
   const liftRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  const goToChapterRef = useRef<((index: number) => void) | null>(null);
   // Phones get the static MobileStory instead, so skip loading frames there.
   const isDesktop = useMediaQuery(STORY_MEDIA);
 
@@ -308,9 +307,11 @@ export function ScrollStory() {
           trigger: root.current,
           start: 'top top',
           end: 'bottom bottom',
+          // Normal scrolling drives the video frame by frame; the short catch-up smooths out
+          // uneven wheel and trackpad input so playback glides instead of stepping.
           scrub: window.matchMedia('(prefers-reduced-motion: reduce)').matches
             ? true
-            : 0.6,
+            : 1,
         },
         onUpdate() {
           paint();
@@ -359,139 +360,8 @@ export function ScrollStory() {
       tl.set({}, {}, TOTAL);
       timelineRef.current = tl;
 
-      // One scroll gesture = one chapter. Inside the story, a wheel flick, swipe or arrow key moves
-      // to the next (or previous) chapter and plays its video and text animation through; input
-      // during the move, and the trackpad momentum that trails it, is swallowed so a single flick
-      // never skips a chapter. Past the last chapter the page scrolls on normally (to the FAQ).
-      const trigger = tl.scrollTrigger!;
-      const labels = plan.map((chapter) => chapter.shownAt);
-      const lastIndex = labels.length - 1;
-      const scrollFor = (time: number) =>
-        Math.round(trigger.start + (trigger.end - trigger.start) * (time / tl.duration()));
-      const timeNow = () =>
-        ((window.scrollY - trigger.start) / (trigger.end - trigger.start)) * tl.duration();
-      const inStory = () =>
-        window.scrollY >= trigger.start - 2 && window.scrollY <= trigger.end + 2;
-
-      let moving = false;
-      let lastInput = 0;
-      let quietTimer = 0;
-      const releaseWhenQuiet = () => {
-        window.clearTimeout(quietTimer);
-        const wait = 220 - (performance.now() - lastInput);
-        if (wait > 0) quietTimer = window.setTimeout(releaseWhenQuiet, wait);
-        else moving = false;
-      };
-
-      const goToChapter = (index: number) => {
-        const target = Math.max(0, Math.min(lastIndex, index));
-        const from = timeNow();
-        const distance = Math.abs(labels[target] - from);
-        moving = true;
-        // CSS smooth scrolling would fight the per-frame scroll updates of this tween.
-        document.documentElement.style.scrollBehavior = 'auto';
-        gsap.to(window, {
-          scrollTo: { y: scrollFor(labels[target]) + 1, autoKill: false },
-          // Roughly real-time video playback between chapters, kept within a comfortable range.
-          duration: gsap.utils.clamp(1, 2.4, distance * 0.6),
-          ease: 'power2.inOut',
-          overwrite: true,
-          onComplete: () => {
-            document.documentElement.style.scrollBehavior = '';
-            releaseWhenQuiet();
-          },
-        });
-      };
-
-      /** Handles one gesture; returns true when the story consumed it. */
-      const step = (direction: 1 | -1) => {
-        const now = timeNow();
-        if (direction > 0) {
-          const next = labels.findIndex((time) => time > now + 0.05);
-          if (next === -1) return false; // past the last chapter: scroll on to the FAQ
-          goToChapter(next);
-        } else {
-          let previous = -1;
-          labels.forEach((time, index) => {
-            if (time < now - 0.05) previous = index;
-          });
-          if (previous === -1) return false; // at the top of the page
-          goToChapter(previous);
-        }
-        return true;
-      };
-
-      const onWheel = (event: WheelEvent) => {
-        if (!inStory() || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
-        lastInput = performance.now();
-        if (moving) {
-          event.preventDefault();
-          return;
-        }
-        if (Math.abs(event.deltaY) < 4) return;
-        if (step(event.deltaY > 0 ? 1 : -1)) event.preventDefault();
-      };
-
-      let touchY: number | null = null;
-      const onTouchStart = (event: TouchEvent) => {
-        touchY = event.touches[0]?.clientY ?? null;
-      };
-      const onTouchMove = (event: TouchEvent) => {
-        if (touchY === null || !inStory()) return;
-        const dy = touchY - (event.touches[0]?.clientY ?? touchY);
-        lastInput = performance.now();
-        if (moving) {
-          event.preventDefault();
-          return;
-        }
-        if (Math.abs(dy) < 30) {
-          // Hold the page still until the swipe is long enough to count, unless it leaves the story.
-          const direction = dy >= 0 ? 1 : -1;
-          const now = timeNow();
-          const leaving =
-            direction > 0 ? now >= labels[lastIndex] - 0.05 : now <= labels[0] + 0.05;
-          if (!leaving) event.preventDefault();
-          return;
-        }
-        if (step(dy > 0 ? 1 : -1)) {
-          event.preventDefault();
-          touchY = null;
-        }
-      };
-
-      const keyDirection: Record<string, 1 | -1> = {
-        ArrowDown: 1,
-        PageDown: 1,
-        ArrowUp: -1,
-        PageUp: -1,
-      };
-      const onKeyDown = (event: KeyboardEvent) => {
-        const target = event.target as HTMLElement | null;
-        if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
-        let direction = keyDirection[event.key];
-        if (event.key === ' ') direction = event.shiftKey ? -1 : 1;
-        if (!direction || !inStory()) return;
-        if (moving || step(direction)) event.preventDefault();
-      };
-
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!reducedMotion) {
-        goToChapterRef.current = goToChapter;
-        window.addEventListener('wheel', onWheel, { passive: false });
-        window.addEventListener('touchstart', onTouchStart, { passive: true });
-        window.addEventListener('touchmove', onTouchMove, { passive: false });
-        window.addEventListener('keydown', onKeyDown);
-      }
-
       return () => {
         cancelled = true;
-        window.clearTimeout(quietTimer);
-        window.removeEventListener('wheel', onWheel);
-        window.removeEventListener('touchstart', onTouchStart);
-        window.removeEventListener('touchmove', onTouchMove);
-        window.removeEventListener('keydown', onKeyDown);
-        document.documentElement.style.scrollBehavior = '';
-        goToChapterRef.current = null;
         window.removeEventListener('resize', resize);
         video.removeEventListener('seeked', onSeeked);
         video.removeAttribute('src');
@@ -504,17 +374,26 @@ export function ScrollStory() {
   );
 
   const goTo = (id: StoryChapterId) => {
-    const index = plan.findIndex((chapter) => chapter.id === id);
-    if (goToChapterRef.current) {
-      goToChapterRef.current(index);
-      return;
-    }
-    // Reduced motion (or not set up yet): jump straight there.
     const tl = timelineRef.current;
     const trigger = tl?.scrollTrigger;
     if (!tl || !trigger) return;
     const progress = tl.labels[id] / tl.duration();
-    window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * progress + 1 });
+    const top = trigger.start + (trigger.end - trigger.start) * progress + 1;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.scrollTo({ top });
+      return;
+    }
+    // CSS smooth scrolling would fight the per-frame scroll updates of this glide.
+    const html = document.documentElement;
+    html.style.scrollBehavior = 'auto';
+    gsap.to(window, {
+      scrollTo: { y: top },
+      duration: 1.6,
+      ease: 'power2.inOut',
+      onComplete: () => {
+        html.style.scrollBehavior = '';
+      },
+    });
   };
 
   return (
