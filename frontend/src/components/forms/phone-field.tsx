@@ -71,7 +71,7 @@ export function PhoneInput<T extends FieldValues>({
         type="tel"
         inputMode="numeric"
         autoComplete="tel-national"
-        placeholder="Mobile number"
+        placeholder="Enter your mobile number"
         className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-3 text-sm text-gs-ink shadow-none placeholder:text-gs-subtle focus-visible:ring-0 md:text-sm"
         {...fieldA11y(error, errorId)}
         {...cleanInput(phone, digitsOnly(14))}

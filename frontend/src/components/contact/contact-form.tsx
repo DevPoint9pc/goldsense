@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   fieldA11y,
+  fieldGrid,
   selectContentSkin,
   selectItemSkin,
   selectTriggerSkin,
@@ -88,7 +89,7 @@ export function ContactForm() {
   ];
 
   return (
-    <div id="contact-form" className="scroll-mt-24 rounded-lg bg-white px-5 py-6 md:p-7">
+    <div id="contact-form" className="scroll-mt-24 rounded-lg bg-white px-4 py-6 min-[360px]:px-5 md:p-7">
       <h2 className="text-xl leading-7 font-medium tracking-[-0.01em] md:text-2xl">Send Us a Message</h2>
 
       <OrderDialog open={submittedName !== null} onOpenChange={(open) => !open && setSubmittedName(null)}>
@@ -105,7 +106,7 @@ export function ContactForm() {
       </OrderDialog>
 
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-6">
-        <div className="grid gap-x-4 gap-y-6 md:grid-cols-2">
+        <div className={cn(fieldGrid, "gap-x-4 gap-y-6")}>
           <ContactField label="Full name" error={errors.fullName}>
             {({ inputId, errorId }) => (
               <Input
@@ -199,7 +200,7 @@ export function ContactForm() {
             </ContactField>
           ))}
 
-          <ContactField label="Message" error={errors.message} className="md:col-span-2">
+          <ContactField label="Message" error={errors.message} className="col-span-full">
             {({ inputId, errorId }) => (
               <Textarea
                 id={inputId}

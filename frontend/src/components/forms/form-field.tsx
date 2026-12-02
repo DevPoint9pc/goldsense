@@ -11,6 +11,13 @@ export const fieldSkin =
 export const selectTriggerSkin =
   "w-full pr-4 data-[placeholder]:text-gs-subtle [&_svg:not([class*='text-'])]:text-gs-ink [&>svg]:size-5 [&>svg]:opacity-100";
 
+/**
+ * Responsive grid for form fields: as many columns as fit (two on a full-width form), but no
+ * field narrower than 18rem, so the phone field always shows its full placeholder. On narrow
+ * screens it drops to one column. Full-width fields use `col-span-full`.
+ */
+export const fieldGrid = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]";
+
 export const selectContentSkin = "rounded-md border-gs-field-line bg-white shadow-lg shadow-gs-ink/8";
 export const selectItemSkin = "py-2 text-gs-ink focus:bg-gs-cream focus:text-gs-ink";
 

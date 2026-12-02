@@ -40,7 +40,7 @@ export function GlowHero({
         <p className="mt-3 max-w-lg text-center text-sm leading-5 text-gs-body md:text-sm">
           {description}
         </p>
-        <div className="mt-10 w-full max-w-xl md:mt-11">{children}</div>
+        <div className="mt-10 w-full max-w-xl md:mt-11 md:max-w-2xl lg:max-w-3xl">{children}</div>
       </div>
     </section>
   );

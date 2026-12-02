@@ -6,6 +6,7 @@ import {
   cleanInput,
   digitsOnly,
   fieldA11y,
+  fieldGrid,
   upperAlphanumeric,
 } from '@/components/forms/form-field';
 import { SiteButton } from '@/components/site/site-button';
@@ -57,7 +58,7 @@ export function DetailsStep({
 
       <section className="mt-8" aria-label="Your details">
         <OrderSectionTitle>Your Details</OrderSectionTitle>
-        <div className="mt-3 grid gap-x-4 gap-y-4 md:grid-cols-2">
+        <div className={cn(fieldGrid, "mt-3 gap-x-4 gap-y-4")}>
           <OrderField label="Full name" error={errors.fullName}>
             {({ inputId, errorId }) => (
               <Input
@@ -86,12 +87,12 @@ export function DetailsStep({
 
       <section className="mt-5" aria-label="Organisation details">
         <OrderSectionTitle>Organisation Details</OrderSectionTitle>
-        <div className="mt-3 grid gap-x-4 gap-y-4 md:grid-cols-2">
+        <div className={cn(fieldGrid, "mt-3 gap-x-4 gap-y-4")}>
           <OrderField
             label="GST number"
             required={false}
             error={errors.gstNumber}
-            className="md:col-span-2"
+            className="col-span-full"
           >
             {({ inputId, errorId }) => (
               <Input

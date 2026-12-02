@@ -137,7 +137,7 @@ export function OrderFlow() {
   };
 
   return (
-    <div ref={cardRef} className="scroll-mt-24 rounded-xl border border-[#f1ece7] bg-white p-5 md:p-7">
+    <div ref={cardRef} className="scroll-mt-24 rounded-xl border border-[#f1ece7] bg-white px-4 py-5 min-[360px]:px-5 md:p-7">
       <OrderStepper current={step} reached={reached} onSelect={selectStep} />
 
       {/* Every step stays mounted so going back and forth keeps what was typed. */}

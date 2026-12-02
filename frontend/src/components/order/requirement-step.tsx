@@ -3,7 +3,7 @@
 import { LuChevronDown, LuChevronUp } from "react-icons/lu";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { cleanInput, digitsOnly, fieldA11y } from "@/components/forms/form-field";
+import { cleanInput, digitsOnly, fieldA11y, fieldGrid } from "@/components/forms/form-field";
 import { SiteButton } from "@/components/site/site-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,7 +50,7 @@ export function RequirementStep({ defaultValues, submitting, formRef, onSubmit }
 
       <section className="mt-8" aria-label="Business details">
         <OrderSectionTitle>Business Details</OrderSectionTitle>
-        <div className="mt-3 grid gap-x-4 gap-y-4 md:grid-cols-2">
+        <div className={cn(fieldGrid, "mt-3 gap-x-4 gap-y-4")}>
           <OrderSelect
             control={control}
             name="natureOfBusiness"
@@ -101,7 +101,7 @@ export function RequirementStep({ defaultValues, submitting, formRef, onSubmit }
 
       <section className="mt-5" aria-label="Association details">
         <OrderSectionTitle>Association Details</OrderSectionTitle>
-        <div className="mt-3 grid gap-x-4 gap-y-4 md:grid-cols-2">
+        <div className={cn(fieldGrid, "mt-3 gap-x-4 gap-y-4")}>
           <OrderSelect
             control={control}
             name="association"
@@ -130,7 +130,7 @@ export function RequirementStep({ defaultValues, submitting, formRef, onSubmit }
             error={errors.unitsRequired}
             indicator="updown"
           />
-          <OrderField label="Message" required={false} error={errors.message} className="md:col-span-2">
+          <OrderField label="Message" required={false} error={errors.message} className="col-span-full">
             {({ inputId, errorId }) => (
               <Textarea
                 id={inputId}
